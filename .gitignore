@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+*.gguf
+models/
+*.part
+__pycache__/
+.pytest_cache/
+.venv/
