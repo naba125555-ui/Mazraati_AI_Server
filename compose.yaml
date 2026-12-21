@@ -1,0 +1,30 @@
+services:
+  provision:
+    build: .
+    env_file: .env
+    user: "0:0"
+    command: ["python", "download_model.py"]
+    volumes:
+      - models:/app/models
+    restart: "no"
+  engine:
+    image: ${LLAMA_IMAGE:?Set a verified llama.cpp server image tag}
+    command: ["-m","/models/mazraati-v8.1-Q4_K_M.gguf","--host","0.0.0.0","--port","8081","--ctx-size","4096","--parallel","1","--alias","mazraati-v8.1","--jinja"]
+    volumes:
+      - models:/models:ro
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  api:
+    build: .
+    environment:
+      AI_API_KEY: ${AI_API_KEY:?Set AI_API_KEY}
+      LLAMA_URL: http://engine:8081
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - engine
+    restart: unless-stopped
+volumes:
+  models:
